@@ -1,0 +1,115 @@
+# TeamTracker — team task tracker with a Kanban board
+
+React end-term project. Teams plan work in **sprints**, move tasks across a **Kanban board**,
+**log time**, and every sprint ends with a **report**.
+
+**Live URL:** https://react-fall-2026-endterm.web.app
+
+**Demo:** open the live URL and browse the public *Demo Workspace* as a guest (read-only), or
+sign up with any email. New accounts are added to the Demo Workspace automatically, so you can try
+everything right away.
+
+## Features (mapped to the grading criteria)
+
+| Criterion | Where |
+|---|---|
+| Routing: nested routes, shared layouts, dynamic routes, 404 | `src/app/router.jsx` — MainLayout/AuthLayout/ProfileLayout, `/tasks/:taskId`, `/sprints/:sprintId`, `*` |
+| Lazy loading (`React.lazy` + `Suspense`) | About, Dashboard, Sprints, Sprint details, Task details, Profile (+ tabs) |
+| Primary entity with search / 5 filters / sort / pagination | `/tasks` — all in Firestore (`tasksService.getTasks`), URL-synced, "Page X of Y" |
+| Item details | `/tasks/:id` — all fields, estimate vs spent bar, overdue highlight, worklogs, comments, history |
+| Secondary entity CRUD | `/sprints` — create/edit in a modal, delete with confirmation, validation, toasts |
+| Custom business feature | `/sprints/:id` — planning with capacity check → start → Kanban (drag & drop, keyboard) + log time → complete with report |
+| Personalized features | Bookmarks with private notes (guests too, merged on login), "My work", profile stats, preferences |
+| Auth | Firebase email/password, validated signup, persistent session, redirect back after login |
+| State management | Redux Toolkit: `auth`, `workspace`, `bookmarks`, `ui`; page data via `useFetch` |
+| Custom hooks | `useFetch`, `useDebounce`, `useTaskQueryParams`, `useBookmarks`, `useSprintPlanning`, `useOnlineStatus`, `useAuth`, … |
+| Caching | network-first reads + Firestore offline cache + in-memory TTL cache with invalidation |
+| PWA | manifest, service worker, precache, runtime caching, `offline.html`, update prompt, online indicator |
+| Security | `firestore.rules` (guest read-only, members-only writes, immutable fields, private user data) |
+| Dashboard | `/dashboard` — Firestore aggregations, sprint filter, click-through to filtered lists |
+
+## Tech stack
+
+React 19 + Vite · React Router · Redux Toolkit · Firebase Auth + Cloud Firestore ·
+@dnd-kit · vite-plugin-pwa (Workbox) · CSS Modules · Firebase Hosting · GitHub Actions
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env.local   # fill in the values below
+npm run dev                  # http://localhost:5173
+```
+
+In the Firebase console: create a project, add a **Web app**, enable
+**Authentication → Email/Password**, and create a **Firestore database** (production mode).
+
+### Environment variables (`.env.local`)
+
+| Variable | From Firebase web app config |
+|---|---|
+| `VITE_FIREBASE_API_KEY` | apiKey |
+| `VITE_FIREBASE_AUTH_DOMAIN` | authDomain |
+| `VITE_FIREBASE_PROJECT_ID` | projectId |
+| `VITE_FIREBASE_STORAGE_BUCKET` | storageBucket |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | messagingSenderId |
+| `VITE_FIREBASE_APP_ID` | appId |
+
+## Seed the demo data
+
+Creates the public Demo Workspace: 8 members, 3 sprints (completed with report / active / planned),
+125 tasks with worklogs, comments and history.
+
+1. Firebase console → *Project settings → Service accounts → Generate new private key*.
+2. Save it as `serviceAccount.json` in the project root (it is git-ignored — never commit it).
+3. `npm run seed`
+
+Re-running is safe (fixed document ids; real users who joined the demo team are kept).
+
+## Deploy
+
+### Automatically — GitHub Actions (`.github/workflows/deploy.yml`)
+Every push to `main`: `npm ci` → lint → build → `firebase deploy` (Hosting + Firestore rules + indexes).
+Pull requests only run lint + build.
+
+Repository secrets (*Settings → Secrets and variables → Actions*):
+- the six `VITE_FIREBASE_*` values from the table above;
+- `FIREBASE_SERVICE_ACCOUNT` — the full JSON of a service account key. In Google Cloud IAM give that
+  account the roles **Firebase Hosting Admin**, **Firebase Rules Admin**, **Cloud Datastore Index Admin**
+  and **Service Usage Consumer** (or simply **Firebase Admin**).
+
+### Manually
+```bash
+npx firebase login
+npm run deploy          # build + hosting + rules + indexes
+npm run deploy:rules    # only rules + indexes
+```
+
+Indexes take a few minutes to build after the first deploy (Firestore → Indexes).
+
+## PWA — how to test
+
+1. Open the **deployed** URL (or `npm run build && npm run preview`) in Chrome.
+2. Install it: the install icon in the address bar → *Install*.
+3. Open a few pages (tasks list, a task, a sprint) so they are cached.
+4. DevTools → *Network* → **Offline**. Navigate: visited pages still work and show
+   "Showing offline data"; an unvisited data page redirects to the in-app `/offline` page; a page
+   never loaded at all shows `offline.html`. The header shows **Offline**.
+5. Switch back **Online**: a "Back online" toast appears and data refreshes.
+6. Lighthouse (DevTools → Lighthouse) on the deployed URL → check *Progressive Web App* / installability.
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — structure, routing, state, hooks, caching, PWA, security
+- [docs/API.md](docs/API.md) — Firestore data model and service functions
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | dev server |
+| `npm run build` / `npm run preview` | production build / serve it locally (with service worker) |
+| `npm run lint` | ESLint |
+| `npm run seed` | seed demo data (needs `serviceAccount.json`) |
+| `npm run deploy` | build + deploy everything to Firebase |
+| `npm run generate-icons` | regenerate PWA icons from `public/logo.svg` |

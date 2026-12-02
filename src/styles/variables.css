@@ -1,0 +1,133 @@
+/*
+  Design tokens (same visual language as react-task-07 "Meridian Crew"):
+  cool grey canvas, white panels, royal-blue accent, Space Grotesk + JetBrains Mono,
+  soft tinted status pills. Components only use these semantic names, so the dark
+  theme is just another set of values.
+*/
+:root {
+  --font: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font);
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* Surfaces */
+  --color-bg: #eef1f6;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f6f8fb;
+  --color-surface-strong: #e8ecf4;
+
+  /* Ink */
+  --color-text: #161b2e;
+  --color-text-body: #333a52;
+  --color-text-muted: #5d6680;
+  --color-text-subtle: #687189; /* ≥4.5:1 on white for hints/placeholders */
+
+  /* Lines */
+  --color-border: #dde2ec;
+  --color-border-strong: #c5ccdb;
+
+  /* Accent (blue) */
+  --color-primary: #3b5bdb;
+  --color-primary-hover: #2f4bc0;
+  --color-on-primary: #ffffff;
+  --color-accent: #3b5bdb;
+  --color-accent-soft: #e8edff;
+  --color-accent-line: #c9d4fb;
+  --color-accent-text: #3b5bdb;
+  --color-focus: #3b5bdb;
+
+  /* Semantic tints (text on tinted background) */
+  --color-success: #1f7a4d;
+  --color-success-soft: #dff3e8;
+  --color-warning: #a35d00;
+  --color-warning-soft: #fbeed7;
+  --color-danger: #c0392b;
+  --color-danger-soft: #fdecea;
+  --color-danger-line: #f0c4be;
+  --color-neutral: #56607a;
+  --color-neutral-soft: #e9ecf3;
+  --color-violet: #6741d9;
+  --color-violet-soft: #efeafe;
+
+  /* Chart fills */
+  --chart-bar: var(--color-primary);
+  --chart-track: #e8ecf4;
+
+  /* Inverted (toasts) */
+  --color-strong: #161b2e;
+  --color-on-strong: #ffffff;
+
+  /* Hero / brand panel */
+  --color-brand-bg: #1c2a6b;
+
+  --shadow-sm: 0 1px 2px rgb(22 27 46 / 6%);
+  --shadow-md: 0 1px 2px rgb(22 27 46 / 6%), 0 4px 16px rgb(22 27 46 / 6%);
+  --shadow-lg: 0 12px 40px rgb(22 27 46 / 25%);
+  --ring: 0 0 0 3px var(--color-accent-soft);
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --max-width: 1180px;
+  --nav-height: 60px;
+
+  --transition: 0.15s ease;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #0e1220;
+  --color-surface: #161b2c;
+  --color-surface-soft: #1c2236;
+  --color-surface-strong: #252c44;
+
+  --color-text: #e7eaf3;
+  --color-text-body: #c9cfe0;
+  --color-text-muted: #9aa3bc;
+  --color-text-subtle: #8a93ad;
+
+  --color-border: #272e45;
+  --color-border-strong: #3a4360;
+
+  --color-primary: #5c7cfa;
+  --color-primary-hover: #748ffc;
+  --color-on-primary: #ffffff;
+  --color-accent: #5c7cfa;
+  --color-accent-soft: rgb(92 124 250 / 16%);
+  --color-accent-line: rgb(92 124 250 / 40%);
+  --color-accent-text: #91a7ff;
+  --color-focus: #748ffc;
+
+  --color-success: #63d297;
+  --color-success-soft: rgb(47 158 104 / 18%);
+  --color-warning: #f2b45a;
+  --color-warning-soft: rgb(208 138 26 / 18%);
+  --color-danger: #ff8a7a;
+  --color-danger-soft: rgb(224 72 56 / 16%);
+  --color-danger-line: rgb(224 72 56 / 40%);
+  --color-neutral: #a7b0c8;
+  --color-neutral-soft: rgb(138 147 168 / 16%);
+  --color-violet: #b197fc;
+  --color-violet-soft: rgb(132 94 247 / 18%);
+
+  --chart-track: #252c44;
+
+  --color-strong: #e7eaf3;
+  --color-on-strong: #0e1220;
+
+  --color-brand-bg: #18225a;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 30%);
+  --shadow-lg: 0 12px 40px rgb(0 0 0 / 55%);
+  color-scheme: dark;
+}

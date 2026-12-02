@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#3b5bdb" />
+    <meta name="description" content="Team task tracker with sprints and a Kanban board" />
+    <title>TeamTracker</title>
+    <script>
+      // Set the theme before anything is drawn (no white flash before React starts).
+      // Same source as uiSlice: the copy in localStorage, else the OS setting.
+      try {
+        var prefs = JSON.parse(localStorage.getItem('tt:guestPreferences') || '{}')
+        var theme = prefs.theme === 'dark' || prefs.theme === 'light' ? prefs.theme
+          : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = theme
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <noscript>TeamTracker needs JavaScript to run.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

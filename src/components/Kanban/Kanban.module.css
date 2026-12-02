@@ -1,0 +1,324 @@
+/* Fills its parent; the sprint page puts it in a wide area with a light side gutter. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(260px, 1fr));
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  overflow-x: auto;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 420px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-strong);
+  transition:
+    background var(--transition),
+    border-color var(--transition);
+}
+
+/* Drop target: dashed blue outline + tinted background. */
+.columnOver {
+  border: 1px dashed var(--color-primary);
+  background: var(--color-accent-soft);
+}
+
+.columnHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 10px;
+}
+
+.columnHeader h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.todo {
+  background: #8a93a8;
+}
+
+.in_progress {
+  background: var(--color-primary);
+}
+
+.review {
+  background: #7048e8;
+}
+
+.done {
+  background: #1f8a55;
+}
+
+.count {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.cards {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  padding: var(--space-5) var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.card {
+  position: relative;
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition:
+    box-shadow var(--transition),
+    border-color var(--transition);
+}
+
+.card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
+.cardBody {
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* The copy that follows the pointer while dragging (DragOverlay). */
+.overlay .cardBody {
+  border: 1px solid var(--color-primary);
+  box-shadow: var(--shadow-lg);
+  transform: rotate(-2deg);
+  cursor: grabbing;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.handle {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-subtle);
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:hover {
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.key {
+  margin-right: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.title {
+  margin: var(--space-2) 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* Stretched link: the whole card opens the task. */
+.open,
+.open:hover {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.card:has(.open:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.card:hover .open {
+  color: var(--color-primary);
+}
+
+/* Controls stay clickable above the stretched link. */
+.handle,
+.menuButton,
+.cardActions {
+  position: relative;
+  z-index: 1;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--space-3);
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.overdue {
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 0.75rem;
+}
+
+.cardActions {
+  cursor: default;
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.moveLabel {
+  flex: 1;
+}
+
+.move,
+.logButton {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.move {
+  width: 100%;
+}
+
+.move:hover,
+.logButton:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-soft);
+}
+
+@media (pointer: coarse) {
+  .move,
+  .logButton {
+    height: 44px;
+  }
+
+  .handle {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Phones: columns snap into place while swiping, and the next one peeks in as a hint. */
+@media (max-width: 700px) {
+  .board {
+    grid-template-columns: repeat(4, 82vw);
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 12px;
+  }
+
+  .column {
+    scroll-snap-align: start;
+  }
+}
+
+/* ⋯ button: opens the card's "Move to" + "Log time" row. */
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: -4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.menuButton:hover,
+.menuButtonOpen {
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+@media (pointer: coarse) {
+  .menuButton {
+    width: 44px;
+    height: 44px;
+  }
+}

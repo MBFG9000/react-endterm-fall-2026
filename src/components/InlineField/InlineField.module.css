@@ -1,0 +1,156 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.92rem;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row dt {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.row dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.display {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Small pencil: quiet until the row is hovered or focused. */
+.pencil {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: -6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  opacity: 0.85;
+  transition:
+    opacity var(--transition),
+    background var(--transition),
+    color var(--transition);
+}
+
+.row:hover .pencil,
+.pencil:focus-visible {
+  opacity: 1;
+}
+
+.pencil:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-primary);
+}
+
+.editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.error {
+  flex-basis: 100%;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.control {
+  width: 160px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.88rem;
+  box-shadow: var(--ring);
+}
+
+.control:focus {
+  outline: none;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.icon:hover {
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+.save {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.save:hover {
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+.icon:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+@media (pointer: coarse) {
+  .pencil {
+    width: 36px;
+    height: 36px;
+    opacity: 1;
+  }
+
+  .control,
+  .icon {
+    height: 40px;
+  }
+
+  .icon {
+    width: 40px;
+  }
+}

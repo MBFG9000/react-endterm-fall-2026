@@ -1,0 +1,76 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: 18px;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.step {
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 0.85rem;
+}
+
+.pages {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.page:hover {
+  background: var(--color-surface-soft);
+}
+
+.current,
+.current:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  cursor: default;
+}
+
+.gap {
+  align-self: center;
+  color: var(--color-text-muted);
+}
+
+.info {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.size {
+  width: 130px;
+}
+
+@media (pointer: coarse) {
+  .page,
+  .step {
+    min-width: 44px;
+    height: 44px;
+  }
+}

@@ -1,0 +1,217 @@
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(8px);
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: var(--max-width);
+  min-height: var(--nav-height);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.brand:hover {
+  color: var(--color-text);
+}
+
+.logo {
+  color: var(--color-primary);
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.links {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.link:hover {
+  color: var(--color-text);
+  background: var(--color-surface-soft);
+}
+
+.lock {
+  opacity: 0.6;
+}
+
+.active,
+.active:hover {
+  color: var(--color-primary);
+  background: var(--color-accent-soft);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.auth {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Small ghost buttons (Log in / Sign up / Profile / Log out). */
+.authButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--transition),
+    border-color var(--transition);
+}
+
+.authButton:hover {
+  color: var(--color-text);
+  background: var(--color-surface-soft);
+  border-color: var(--color-border-strong);
+}
+
+.authActive,
+.authActive:hover {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.authActive .avatar {
+  background: var(--color-on-primary);
+  color: var(--color-primary);
+}
+
+.toggle {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* Dims the page under the open mobile menu; a tap on it closes the menu. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 19; /* just under the sticky nav (20) */
+  background: rgb(22 27 46 / 40%);
+}
+
+@media (max-width: 999px) {
+  .toggle {
+    display: grid;
+  }
+
+  .menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    max-height: calc(100dvh - var(--nav-height));
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    overflow-y: auto;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: 0 12px 24px rgb(22 27 46 / 10%);
+  }
+
+  .menuOpen {
+    display: flex;
+  }
+
+  .links {
+    flex-direction: column;
+  }
+
+  .tools {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .auth {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .authButton {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .inner {
+    gap: 10px;
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
+}

@@ -1,0 +1,37 @@
+.star {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  transition:
+    background var(--transition),
+    color var(--transition),
+    transform var(--transition);
+}
+
+.star:hover {
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+.star:active {
+  transform: scale(0.88);
+}
+
+@media (pointer: coarse) {
+  .star {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.on,
+.on:hover {
+  color: #f59f00;
+}

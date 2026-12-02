@@ -1,0 +1,44 @@
+.indicator {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.online {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.offline {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Very narrow phones: only the dot (the text stays for screen readers). */
+@media (max-width: 420px) {
+  .indicator {
+    padding: 6px;
+  }
+
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,83 @@
+.figure {
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.title {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Ranked bars: one hue, 12px thick, rounded data end, square baseline. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(90px, 130px) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.row:hover {
+  color: var(--color-text);
+  background: var(--color-surface-soft);
+}
+
+.label {
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  display: block;
+  min-width: 0;
+}
+
+.bar {
+  display: block;
+  height: 12px;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-bar);
+  transition: width 0.3s ease;
+}
+
+.row:hover .bar {
+  background: var(--color-primary-hover);
+}
+
+.value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.detail {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}

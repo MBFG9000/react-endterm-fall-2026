@@ -1,0 +1,239 @@
+rules_version = '2';
+
+// Security rules = the REAL protection. ProtectedRoute in React only hides pages;
+// anyone can call Firestore directly, so every read/write is checked here.
+// (The seed script uses the Admin SDK, which bypasses these rules.)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myUid() {
+      return request.auth.uid;
+    }
+
+    function teamDoc(teamId) {
+      return get(/databases/$(database)/documents/teams/$(teamId)).data;
+    }
+
+    function isMember(teamId) {
+      return signedIn() && myUid() in teamDoc(teamId).memberIds;
+    }
+
+    function isPublicTeam(teamId) {
+      return teamDoc(teamId).isPublic == true;
+    }
+
+    // Guests may read the public demo team; members may read their own teams.
+    function canReadTeam(teamId) {
+      return isPublicTeam(teamId) || isMember(teamId);
+    }
+
+    function isTeamAdmin(teamId) {
+      return isMember(teamId) && teamDoc(teamId).members[myUid()].role in ['owner', 'admin'];
+    }
+
+    // Fields that changed in this update.
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // ---------- users (PRIVATE) ----------
+
+    match /users/{userId} {
+      allow read, write: if signedIn() && myUid() == userId;
+
+      match /bookmarks/{taskId} {
+        allow read, delete: if signedIn() && myUid() == userId;
+        allow create, update: if signedIn() && myUid() == userId
+          && request.resource.data.note is string
+          && request.resource.data.note.size() <= 200;
+      }
+    }
+
+    // ---------- teams ----------
+
+    match /teams/{teamId} {
+      // `list` works for the query where('memberIds', 'array-contains', uid).
+      allow read: if resource.data.isPublic == true
+        || (signedIn() && myUid() in resource.data.memberIds);
+
+      // Creator becomes the only member and the owner. Only the seed can make a public team.
+      allow create: if signedIn()
+        && request.resource.data.ownerId == myUid()
+        && request.resource.data.memberIds == [myUid()]
+        && request.resource.data.members[myUid()].role == 'owner'
+        && request.resource.data.isPublic == false
+        && request.resource.data.taskCounter == 0;
+
+      allow update: if isSelfJoin()
+        || isTaskCounterBump()
+        || isAdminEdit();
+
+      allow delete: if signedIn() && resource.data.ownerId == myUid();
+
+      // A user adds ONLY themselves, ONLY as 'member', to a public team
+      // or with a valid invite code (stored in their new members entry).
+      function isSelfJoin() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let me = after.members[myUid()];
+        return signedIn()
+          && !(myUid() in before.memberIds)
+          && changed().hasOnly(['members', 'memberIds'])
+          && after.memberIds.toSet() == before.memberIds.toSet().union([myUid()].toSet())
+          && after.members.diff(before.members).affectedKeys().hasOnly([myUid()])
+          && me.role == 'member'
+          && (before.isPublic == true
+              || get(/databases/$(database)/documents/inviteCodes/$(me.joinCode)).data.teamId == teamId);
+      }
+
+      // Any member creating a task increases the counter by exactly 1 (for keys like WEB-42).
+      function isTaskCounterBump() {
+        return isMember(teamId)
+          && changed().hasOnly(['taskCounter'])
+          && request.resource.data.taskCounter == resource.data.taskCounter + 1;
+      }
+
+      // Owner/admin can rename and manage members, but not change owner/visibility.
+      function isAdminEdit() {
+        return isTeamAdmin(teamId)
+          && !changed().hasAny(['ownerId', 'isPublic', 'createdAt', 'key']);
+      }
+    }
+
+    // ---------- invite codes ----------
+
+    match /inviteCodes/{code} {
+      // You can check a code you know, but you can't list all codes.
+      allow get: if signedIn();
+      allow list: if false;
+      // getAfter: works when the team and its code are created in the same batch.
+      allow create: if signedIn()
+        && getAfter(/databases/$(database)/documents/teams/$(request.resource.data.teamId))
+             .data.members[myUid()].role in ['owner', 'admin'];
+      allow update, delete: if false;
+    }
+
+    // ---------- sprints ----------
+
+    match /sprints/{sprintId} {
+      // resource == null: reading a missing id returns "not found" instead of "permission denied".
+      allow get: if resource == null || canReadTeam(resource.data.teamId);
+      allow list: if canReadTeam(resource.data.teamId);
+
+      allow create: if isMember(request.resource.data.teamId)
+        && request.resource.data.createdBy == myUid()
+        && request.resource.data.status == 'planned'
+        && validSprint(request.resource.data);
+
+      allow update: if isMember(resource.data.teamId)
+        && request.resource.data.teamId == resource.data.teamId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && validSprint(request.resource.data);
+
+      // Only planned sprints, only by creator or owner/admin.
+      allow delete: if resource.data.status == 'planned'
+        && isMember(resource.data.teamId)
+        && (resource.data.createdBy == myUid() || isTeamAdmin(resource.data.teamId));
+
+      function validSprint(s) {
+        return s.name is string && s.name.size() >= 3 && s.name.size() <= 60
+          && s.goal is string && s.goal.size() <= 200
+          && s.startDate is timestamp && s.endDate is timestamp
+          && s.endDate > s.startDate
+          && s.capacityHours is number && s.capacityHours > 0
+          && s.status in ['planned', 'active', 'completed'];
+      }
+    }
+
+    // ---------- tasks ----------
+
+    match /tasks/{taskId} {
+      allow get: if resource == null || canReadTeam(resource.data.teamId);
+      allow list: if canReadTeam(resource.data.teamId);
+
+      allow create: if isMember(request.resource.data.teamId)
+        && request.resource.data.authorId == myUid()
+        && request.resource.data.createdAt == request.time
+        && validTask(request.resource.data);
+
+      // authorId, createdAt and teamId can never change.
+      allow update: if isMember(resource.data.teamId)
+        && request.resource.data.teamId == resource.data.teamId
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validTask(request.resource.data);
+
+      allow delete: if isMember(resource.data.teamId)
+        && (resource.data.authorId == myUid() || isTeamAdmin(resource.data.teamId));
+
+      function validTask(t) {
+        return t.title is string && t.title.size() >= 3 && t.title.size() <= 120
+          && t.status in ['todo', 'in_progress', 'review', 'done']
+          && t.priority in ['low', 'medium', 'high', 'critical']
+          && t.priorityRank in [1, 2, 3, 4]
+          && t.type in ['task', 'bug', 'feature']
+          && t.labels is list
+          && t.searchTokens is list
+          && t.dueDate is timestamp
+          && t.estimateHours is number && t.estimateHours >= 0
+          && t.spentHours is number && t.spentHours >= 0;
+      }
+
+      function taskTeamId() {
+        return get(/databases/$(database)/documents/tasks/$(taskId)).data.teamId;
+      }
+
+      // Worklogs: create only as yourself; edit/delete only your own.
+      match /worklogs/{worklogId} {
+        allow read: if canReadTeam(taskTeamId());
+        allow create: if isMember(taskTeamId())
+          && request.resource.data.userId == myUid()
+          && validHours(request.resource.data.hours);
+        allow update: if isMember(taskTeamId())
+          && resource.data.userId == myUid()
+          && request.resource.data.userId == myUid()
+          && validHours(request.resource.data.hours);
+        allow delete: if signedIn() && resource.data.userId == myUid();
+
+        function validHours(h) {
+          return h is number && h >= 0.25 && h <= 24;
+        }
+      }
+
+      // Comments: create as yourself; edit/delete only your own.
+      match /comments/{commentId} {
+        allow read: if canReadTeam(taskTeamId());
+        allow create: if isMember(taskTeamId())
+          && request.resource.data.authorId == myUid()
+          && validText(request.resource.data.text);
+        allow update: if isMember(taskTeamId())
+          && resource.data.authorId == myUid()
+          && request.resource.data.authorId == myUid()
+          && validText(request.resource.data.text);
+        allow delete: if signedIn() && resource.data.authorId == myUid();
+
+        function validText(text) {
+          return text is string && text.size() >= 1 && text.size() <= 1000;
+        }
+      }
+
+      // History is append-only: nobody can change or delete it.
+      match /history/{entryId} {
+        allow read: if canReadTeam(taskTeamId());
+        allow create: if isMember(taskTeamId()) && request.resource.data.userId == myUid();
+        allow update, delete: if false;
+      }
+    }
+
+    // "My recent worklogs" (profile): collectionGroup('worklogs').where('userId', '==', uid)
+    match /{path=**}/worklogs/{worklogId} {
+      allow read: if signedIn() && resource.data.userId == myUid();
+    }
+  }
+}
