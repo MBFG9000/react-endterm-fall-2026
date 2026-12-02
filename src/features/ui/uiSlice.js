@@ -39,6 +39,11 @@ export const loadPreferences = createAsyncThunk('ui/loadPreferences', async (use
   try {
     const profile = await usersService.getUserProfile(user.uid)
     const prefs = { ...readGuestPreferences(), ...(profile?.preferences ?? {}) }
+    // The theme on screen is this browser's choice — signing in must not flip it
+    // (e.g. a shared test account would bring the last visitor's theme).
+    // The account's theme is used only in a browser that has no saved choice yet.
+    const saved = storage.getItem(storage.STORAGE_KEYS.guestPreferences, {}) || {}
+    if (saved.theme === 'dark' || saved.theme === 'light') prefs.theme = saved.theme
     if (getState().ui.prefsVersion === version) rememberLocally(prefs)
     return { ...prefs, version }
   } catch {
