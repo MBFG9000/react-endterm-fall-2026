@@ -1,19 +1,76 @@
 # TeamTracker — team task tracker with a Kanban board
 
-React end-term project. Teams plan work in **sprints**, move tasks across a **Kanban board**,
-**log time**, and every sprint ends with a **report**.
+## About the project
 
-**Live URL:** https://react-fall-2026-endterm.web.app
+TeamTracker is a task tracker for small teams, built as a React end-term project.
+A team keeps its work as **tasks**, plans it in time-boxed **sprints** with a capacity check,
+moves tasks across a **Kanban board**, **logs time**, and every sprint ends with a saved **report**.
+A **dashboard** shows open work, overdue tasks and the workload of each person.
 
-**Repository:** https://github.com/MBFG9000/react-endterm-fall-2026
+- **Live app:** https://react-fall-2026-endterm.web.app
+- **Repository:** https://github.com/MBFG9000/react-endterm-fall-2026
 
-**Demo:** open the live URL and browse the public *Demo Workspace* as a guest (read-only), or
-sign up with any email. New accounts are added to the Demo Workspace automatically, so you can try
-everything right away.
+**What you can do**
+- Browse 125 tasks with search, 5 filters, sorting and pagination — all done by the database, kept in the URL.
+- Open a task: details, inline editing of single fields, worklogs, comments and change history.
+- Plan a sprint (backlog → sprint with a capacity meter), start it, move cards on the Kanban board
+  (mouse, touch or keyboard), complete it and get a report.
+- Star tasks with a private note (guests too — merged into the account on login).
+- Works as an installable **PWA** with offline mode; light and dark theme; mobile friendly.
 
-**Test account:** press **“I am a test user”** on the Home, Login or Signup page — one click signs in
-to a shared demo account with member rights (sprints, Kanban, editing, bookmarks, dashboard).
-Manual login: `test.user@teamtracker.demo` / `TestUser!2026`.
+**Try it without signing up**
+- As a **guest** you can browse the public *Demo Workspace* read-only.
+- Press **“I am a test user”** (Home, Login or Signup page) — one click signs in to a shared demo
+  account with full member rights. Manual login: `test.user@teamtracker.demo` / `TestUser!2026`.
+- Or sign up with any email — new accounts join the Demo Workspace automatically.
+
+## Run locally
+
+**You need:** Node.js 22+ and npm, and a Firebase project (free *Spark* plan is enough).
+
+1. **Get the code and install dependencies**
+   ```bash
+   git clone https://github.com/MBFG9000/react-endterm-fall-2026.git
+   cd react-endterm-fall-2026
+   npm install
+   ```
+2. **Set up Firebase** (console.firebase.google.com): create a project, add a **Web app**,
+   enable **Authentication → Email/Password**, and create a **Firestore database** (production mode).
+3. **Environment variables** — copy the template and paste the values from the Web app config
+   (*Project settings → Your apps*):
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   | Variable | From Firebase web app config |
+   |---|---|
+   | `VITE_FIREBASE_API_KEY` | apiKey |
+   | `VITE_FIREBASE_AUTH_DOMAIN` | authDomain |
+   | `VITE_FIREBASE_PROJECT_ID` | projectId |
+   | `VITE_FIREBASE_STORAGE_BUCKET` | storageBucket |
+   | `VITE_FIREBASE_MESSAGING_SENDER_ID` | messagingSenderId |
+   | `VITE_FIREBASE_APP_ID` | appId |
+
+4. **Security rules and indexes** — point the Firebase CLI to your project and deploy them
+   (indexes take a few minutes to build):
+   ```bash
+   npx firebase login
+   npx firebase use --add        # choose your project
+   npm run deploy:rules
+   ```
+5. **Demo data** (optional, recommended) — creates the public Demo Workspace: 8 members,
+   3 sprints (completed with report / active / planned), 125 tasks with worklogs, comments and history.
+   Firebase console → *Project settings → Service accounts → Generate new private key*, save it as
+   `serviceAccount.json` in the project root (git-ignored — never commit it), then:
+   ```bash
+   npm run seed
+   ```
+   Re-running is safe (fixed document ids; real users who joined the demo team are kept).
+6. **Start the app**
+   ```bash
+   npm run dev                   # http://localhost:5173
+   ```
+   The service worker (PWA) runs only in a production build: `npm run build && npm run preview`.
 
 ## Features (mapped to the grading criteria)
 
@@ -69,39 +126,6 @@ server. Full data model and every service function: **[docs/API.md](docs/API.md)
 
 React 19 + Vite · React Router · Redux Toolkit · Firebase Auth + Cloud Firestore ·
 @dnd-kit · vite-plugin-pwa (Workbox) · CSS Modules · Firebase Hosting · GitHub Actions
-
-## Setup
-
-```bash
-npm install
-cp .env.example .env.local   # fill in the values below
-npm run dev                  # http://localhost:5173
-```
-
-In the Firebase console: create a project, add a **Web app**, enable
-**Authentication → Email/Password**, and create a **Firestore database** (production mode).
-
-### Environment variables (`.env.local`)
-
-| Variable | From Firebase web app config |
-|---|---|
-| `VITE_FIREBASE_API_KEY` | apiKey |
-| `VITE_FIREBASE_AUTH_DOMAIN` | authDomain |
-| `VITE_FIREBASE_PROJECT_ID` | projectId |
-| `VITE_FIREBASE_STORAGE_BUCKET` | storageBucket |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | messagingSenderId |
-| `VITE_FIREBASE_APP_ID` | appId |
-
-## Seed the demo data
-
-Creates the public Demo Workspace: 8 members, 3 sprints (completed with report / active / planned),
-125 tasks with worklogs, comments and history.
-
-1. Firebase console → *Project settings → Service accounts → Generate new private key*.
-2. Save it as `serviceAccount.json` in the project root (it is git-ignored — never commit it).
-3. `npm run seed`
-
-Re-running is safe (fixed document ids; real users who joined the demo team are kept).
 
 ## Deploy
 
