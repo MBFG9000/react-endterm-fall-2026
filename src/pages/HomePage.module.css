@@ -64,6 +64,15 @@
   border-color: var(--color-border-strong);
 }
 
+.testUser {
+  max-width: 360px;
+  margin-top: 14px;
+}
+
+.testUser p {
+  text-align: left;
+}
+
 .note {
   margin: 14px 0 0;
   font-size: 0.88rem;

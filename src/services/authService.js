@@ -41,6 +41,25 @@ export async function register(name, email, password) {
   return user
 }
 
+/**
+ * Signs in to the shared test account. The very first click creates it
+ * (then it joins the Demo Workspace like any new user), every later click just signs in.
+ */
+export async function loginTestUser({ name, email, password }) {
+  try {
+    return await login(email, password)
+  } catch (error) {
+    if (error?.code !== 'auth/invalid-credential' && error?.code !== 'auth/user-not-found') throw error
+    try {
+      return await register(name, email, password)
+    } catch (registerError) {
+      // The account exists but the password doesn't match — report the original sign-in error.
+      if (registerError?.code === 'auth/email-already-in-use') throw error
+      throw registerError
+    }
+  }
+}
+
 export function logout() {
   return signOut(auth)
 }

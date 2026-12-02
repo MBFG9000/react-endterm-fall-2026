@@ -7,6 +7,7 @@ import Button from '../components/Button/Button'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { pageNameFor } from '../utils/pageNames'
 import styles from './AuthPage.module.css'
+import TestUserButton from '../components/TestUserButton/TestUserButton'
 
 const EMPTY_FORM = { name: '', email: '', password: '', confirmPassword: '' }
 
@@ -117,6 +118,10 @@ export default function SignupPage() {
           Sign up
         </Button>
       </form>
+      <p className={styles.or}>
+        <span>or</span>
+      </p>
+      <TestUserButton />
       <p className={styles.switch}>
         <span>Already have an account?</span>
         <Link to="/login" state={location.state}>

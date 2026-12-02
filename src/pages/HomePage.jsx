@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import styles from './HomePage.module.css'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import TestUserButton from '../components/TestUserButton/TestUserButton'
 
 const SECTIONS = [
   { to: '/tasks', title: 'Task list', text: 'Search, five filters, sorting and pages — all answered by the database.' },
@@ -39,7 +40,8 @@ export default function HomePage() {
               {isAuthenticated ? 'Open sprints' : 'Create free account'}
             </Link>
           </div>
-          <p className={styles.note}>No setup needed — browse the public Demo Workspace as a guest.</p>
+          {!isAuthenticated && <TestUserButton redirectTo="/sprints" className={styles.testUser} />}
+          <p className={styles.note}>No setup needed — browse as a guest, or use the test account to try everything.</p>
         </div>
 
         <div className={styles.preview} aria-hidden="true">

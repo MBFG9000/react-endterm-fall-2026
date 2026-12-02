@@ -58,3 +58,21 @@
   color: var(--color-text);
   font-size: 0.9rem;
 }
+
+/* "or" divider before the test-user button. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: var(--space-4) 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}

@@ -50,6 +50,14 @@ export const SORT_OPTIONS = [
   { value: 'estimateHours:asc', label: 'Smallest estimate' },
 ]
 
+// Shared demo account behind the "I am a test user" button (graders, demos).
+// Public on purpose: it can only do what any signed-up user can do in the Demo Workspace.
+export const TEST_USER = {
+  name: 'Test User',
+  email: 'test.user@teamtracker.demo',
+  password: 'TestUser!2026',
+}
+
 // The public Demo Workspace (same id as in scripts/seed.mjs). Used as the first-visit team,
 // so the task list can start loading before the team list arrives.
 export const DEMO_TEAM_ID = 'demo-workspace'

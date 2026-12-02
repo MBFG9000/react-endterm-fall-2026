@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import * as authService from '../../services/authService'
 import { loadSession } from '../session'
+import { TEST_USER } from '../../utils/constants'
 
 const initialState = {
   user: null, // { uid, email, displayName, createdAt } or null
@@ -35,6 +36,17 @@ export const register = createAsyncThunk(
   },
 )
 
+// "I am a test user": shared demo account (see TEST_USER in utils/constants).
+export const loginAsTestUser = createAsyncThunk('auth/loginAsTestUser', async (_, { dispatch, rejectWithValue }) => {
+  try {
+    const user = await authService.loginTestUser(TEST_USER)
+    dispatch(loadSession(user))
+    return user
+  } catch (error) {
+    return rejectWithValue(authService.getAuthErrorMessage(error))
+  }
+})
+
 export const logout = createAsyncThunk('auth/logout', async (_, { dispatch, rejectWithValue }) => {
   try {
     await authService.logout()
@@ -65,8 +77,8 @@ const authSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // The three thunks share the same pending/rejected handling.
-    for (const thunk of [login, register, logout]) {
+    // The auth thunks share the same pending/rejected handling.
+    for (const thunk of [login, register, loginAsTestUser, logout]) {
       builder
         .addCase(thunk.pending, (state) => {
           state.isLoading = true
@@ -79,6 +91,10 @@ const authSlice = createSlice({
     }
     builder
       .addCase(login.fulfilled, (state, action) => {
+        state.isLoading = false
+        state.user = action.payload
+      })
+      .addCase(loginAsTestUser.fulfilled, (state, action) => {
         state.isLoading = false
         state.user = action.payload
       })

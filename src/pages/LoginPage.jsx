@@ -7,6 +7,7 @@ import Button from '../components/Button/Button'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { pageNameFor } from '../utils/pageNames'
 import styles from './AuthPage.module.css'
+import TestUserButton from '../components/TestUserButton/TestUserButton'
 
 export default function LoginPage() {
   const { login, isLoading, error, clearError } = useAuth()
@@ -88,6 +89,10 @@ export default function LoginPage() {
           Log in
         </Button>
       </form>
+      <p className={styles.or}>
+        <span>or</span>
+      </p>
+      <TestUserButton />
       <p className={styles.switch}>
         <span>No account yet?</span>
         {/* Pass state along so "return to the page you wanted" still works after signup. */}

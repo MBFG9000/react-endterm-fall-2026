@@ -11,6 +11,10 @@ React end-term project. Teams plan work in **sprints**, move tasks across a **Ka
 sign up with any email. New accounts are added to the Demo Workspace automatically, so you can try
 everything right away.
 
+**Test account:** press **“I am a test user”** on the Home, Login or Signup page — one click signs in
+to a shared demo account with member rights (sprints, Kanban, editing, bookmarks, dashboard).
+Manual login: `test.user@teamtracker.demo` / `TestUser!2026`.
+
 ## Features (mapped to the grading criteria)
 
 | Criterion | Where |
