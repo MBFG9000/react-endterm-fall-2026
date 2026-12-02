@@ -15,12 +15,15 @@ export default function OnlineIndicator() {
     wasOnline.current = isOnline
   }, [isOnline, toast])
 
-  // Being online is the normal case — the pill only appears when the connection is gone.
-  if (isOnline) return null
+  // Always visible: a quiet green "Online" pill, a red "Offline" one when the connection drops.
   return (
-    <span className={`${styles.indicator} ${styles.offline}`} role="status">
+    <span
+      className={`${styles.indicator} ${isOnline ? styles.online : styles.offline}`}
+      role="status"
+      title={isOnline ? 'Online — changes are saved right away' : 'Offline — showing saved data'}
+    >
       <span className={styles.dot} aria-hidden="true" />
-      <span className={styles.label}>Offline</span>
+      <span className={styles.label}>{isOnline ? 'Online' : 'Offline'}</span>
     </span>
   )
 }

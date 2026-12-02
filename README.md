@@ -5,6 +5,8 @@ React end-term project. Teams plan work in **sprints**, move tasks across a **Ka
 
 **Live URL:** https://react-fall-2026-endterm.web.app
 
+**Repository:** https://github.com/MBFG9000/react-endterm-fall-2026
+
 **Demo:** open the live URL and browse the public *Demo Workspace* as a guest (read-only), or
 sign up with any email. New accounts are added to the Demo Workspace automatically, so you can try
 everything right away.
@@ -15,16 +17,16 @@ everything right away.
 |---|---|
 | Routing: nested routes, shared layouts, dynamic routes, 404 | `src/app/router.jsx` — MainLayout/AuthLayout/ProfileLayout, `/tasks/:taskId`, `/sprints/:sprintId`, `*` |
 | Lazy loading (`React.lazy` + `Suspense`) | About, Dashboard, Sprints, Sprint details, Task details, Profile (+ tabs) |
-| Primary entity with search / 5 filters / sort / pagination | `/tasks` — all in Firestore (`tasksService.getTasks`), URL-synced, "Page X of Y" |
-| Item details | `/tasks/:id` — all fields, estimate vs spent bar, overdue highlight, worklogs, comments, history |
+| Primary entity with search / 5 filters / sort / pagination | `/tasks` — all in Firestore (`tasksService.getTasks`), URL-synced, numbered pages, page size 12/24/48; an exact key search ("WEB-12") is shown first |
+| Item details | `/tasks/:id` — all fields with one-field inline editing (pencil), estimate vs spent bar, overdue highlight, worklogs, comments, history |
 | Secondary entity CRUD | `/sprints` — create/edit in a modal, delete with confirmation, validation, toasts |
 | Custom business feature | `/sprints/:id` — planning with capacity check → start → Kanban (drag & drop, keyboard) + log time → complete with report |
-| Personalized features | Bookmarks with private notes (guests too, merged on login), "My work", profile stats, preferences |
+| Personalized features | Bookmarks with private notes (guests too at `/bookmarks`, merged on login), "My work", profile stats, preferences |
 | Auth | Firebase email/password, validated signup, persistent session, redirect back after login |
 | State management | Redux Toolkit: `auth`, `workspace`, `bookmarks`, `ui`; page data via `useFetch` |
 | Custom hooks | `useFetch`, `useDebounce`, `useTaskQueryParams`, `useBookmarks`, `useSprintPlanning`, `useOnlineStatus`, `useAuth`, … |
 | Caching | network-first reads + Firestore offline cache + in-memory TTL cache with invalidation |
-| PWA | manifest, service worker, precache, runtime caching, `offline.html`, update prompt, online indicator |
+| PWA | manifest, service worker, precache, runtime caching, `offline.html`, update prompt, online/offline indicator in the top bar |
 | Security | `firestore.rules` (guest read-only, members-only writes, immutable fields, private user data) |
 | Dashboard | `/dashboard` — Firestore aggregations, sprint filter, click-through to filtered lists |
 

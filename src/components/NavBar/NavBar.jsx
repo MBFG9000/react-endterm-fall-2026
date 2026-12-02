@@ -69,7 +69,7 @@ export default function NavBar() {
             <span>TeamTracker</span>
           </Link>
 
-          {/* Shows up only when offline; outside the collapsible menu so it's visible on phones. */}
+          {/* Online/offline status; outside the collapsible menu so it's visible on phones. */}
           <OnlineIndicator />
 
           <button

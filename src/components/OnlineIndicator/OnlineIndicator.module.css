@@ -27,8 +27,9 @@
   background: currentColor;
 }
 
-/* Very narrow phones: only the dot (the text stays for screen readers). */
-@media (max-width: 420px) {
+/* Where the top bar is tight (narrow laptops, phones): only the dot;
+   the text stays for screen readers and in the tooltip. */
+@media (max-width: 1180px) {
   .indicator {
     padding: 6px;
   }
