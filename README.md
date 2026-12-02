@@ -33,6 +33,37 @@ Manual login: `test.user@teamtracker.demo` / `TestUser!2026`.
 | PWA | manifest, service worker, precache, runtime caching, `offline.html`, update prompt, online/offline indicator in the top bar |
 | Security | `firestore.rules` (guest read-only, members-only writes, immutable fields, private user data) |
 | Dashboard | `/dashboard` — Firestore aggregations, sprint filter, click-through to filtered lists |
+| Test access | “I am a test user” button (Home / Login / Signup) — shared demo account with member rights |
+| UX | light/dark theme (follows the OS on first visit), guest read-only hints, redirect notice on login, tab titles, mobile filters, keyboard support |
+
+## API
+
+There is no custom backend: the app talks to **Cloud Firestore** through service modules in
+`src/services/` (every function returns a Promise), and `firestore.rules` enforces security on the
+server. Full data model and every service function: **[docs/API.md](docs/API.md)**.
+
+| Resource | Collection | Operations (service) |
+|---|---|---|
+| **Tasks** — primary entity, 125 records | `tasks` | list with search + 5 filters + sort + pagination (`getTasks`), details by id (`getTaskById`), create / edit / inline edit one field / delete, Kanban move |
+| **Sprints** — secondary entity, full CRUD | `sprints` | `getSprints`, `getSprintById`, `createSprint`, `updateSprint`, `deleteSprint` |
+| **Sprint planning** — business feature | `tasks` + `sprints` | `addTaskToSprint`, `removeTaskFromSprint`, `startSprint`, `completeSprint` (saves a report, unfinished tasks → backlog) |
+| Worklogs, comments, history | `tasks/{id}/…` | log / delete time (updates `spentHours` in a transaction), comment CRUD, append-only change history |
+| Bookmarks (personal) | `users/{uid}/bookmarks` | add / note / remove; guests in `localStorage`, merged on login |
+| Teams | `teams`, `inviteCodes` | public Demo Workspace, create team, join by invite code |
+| Dashboard | aggregations on `tasks` | `count()` / `sum()` by status, priority, assignee, overdue, active sprint |
+
+**Task list query parameters** (synced with the URL):
+
+| Param | Values |
+|---|---|
+| `q` | search in title and key (prefix match; an exact key like `WEB-12` is shown first) |
+| `status` | `todo`, `in_progress`, `review`, `done` |
+| `priority` | `low`, `medium`, `high`, `critical` |
+| `type` | `task`, `bug`, `feature` |
+| `assignee` | user id, `me`, `none` |
+| `sprint` | sprint id, `backlog` |
+| `sort` / `order` | `createdAt`, `dueDate`, `priorityRank`, `estimateHours` / `asc`, `desc` |
+| `page` / `pageSize` | page number / `12`, `24`, `48` |
 
 ## Tech stack
 

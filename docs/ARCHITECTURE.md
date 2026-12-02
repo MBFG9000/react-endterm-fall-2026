@@ -107,7 +107,7 @@ thunk loads the session itself when it finishes, so the data uses the final user
 3. Sort → `orderBy(field, direction)`.
 4. Pagination → `limit(pageSize)` + `startAfter(lastDocOfPreviousPage)`. Cursors are cached per query key.
    Opening `?page=4` directly: one query with `limit(3 × pageSize)` gives the cursor.
-5. Total → `getCountFromServer` with the same filters → "Page X of Y".
+5. Total → `getCountFromServer` with the same filters → numbered pagination (page size 12 / 24 / 48).
 
 URL sync: `useTaskQueryParams` validates every param (invalid → default); any change except `page`
 resets to page 1; only non-default values are written to keep links short.

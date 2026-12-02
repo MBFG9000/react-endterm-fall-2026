@@ -15,7 +15,7 @@ All dates are Firestore `Timestamp`s in the database and **milliseconds (numbers
 | avatarUrl | string | empty → initials are shown |
 | createdAt | timestamp | |
 | teamIds | string[] | teams the user joined/created |
-| preferences | `{ theme: 'light'\|'dark', pageSize: 10\|20\|50 }` | |
+| preferences | `{ theme?: 'light'\|'dark', pageSize: 12\|24\|48 }` | theme on screen is per browser; the account value is used only in a browser without a saved choice |
 
 ### `users/{uid}/bookmarks/{taskId}` — private (owner only)
 | Field | Type | Notes |
@@ -91,10 +91,10 @@ they are merged into Firestore on login.
 | `firestoreUtils.js` | `readDocs`, `readDoc` (network-first + cache fallback), `toPlain`, `toTimestamp`, `assertOnline`, `OfflineError`, `getErrorMessage` |
 | `cache.js` | `get`, `set` (TTL 60 s), `cached(key, fetcher)` (TTL + in-flight dedupe), `invalidate(prefix)`, `clear` |
 | `storageService.js` | `getItem`, `setItem`, `removeItem` — the only `localStorage` access |
-| `authService.js` | `login`, `register`, `logout`, `subscribeToAuthChanges`, `getAuthErrorMessage` |
+| `authService.js` | `login`, `register`, `loginTestUser` (shared demo account, created on first use), `logout`, `subscribeToAuthChanges`, `getAuthErrorMessage` |
 | `usersService.js` | `ensureUserProfile`, `getUserProfile`, `savePreferences`, `addTeamToProfile` |
 | `teamsService.js` | `getMyTeams`, `getPublicTeams`, `getTeamById`, `ensureDemoMembership`, `createTeam`, `joinByCode`, `getMemberList` |
-| `tasksService.js` | `getTasks(teamId, params, uid)`, `getTaskById`, `createTask`, `updateTask`, `deleteTask`, `moveTask`, `setTaskSprint`, `subscribeToSprintTasks`, `subscribeToBacklog`, `getMyAssignedTasks`, `buildSearchTokens` |
+| `tasksService.js` | `getTasks(teamId, params, uid)`, `getTaskById`, `createTask`, `updateTask`, `updateTaskField` (inline edit of one field), `deleteTask`, `moveTask`, `setTaskSprint`, `subscribeToSprintTasks`, `subscribeToBacklog`, `getMyAssignedTasks`, `buildSearchTokens` |
 | `sprintsService.js` | `getSprints`, `getSprintById`, `subscribeToSprint`, `createSprint`, `updateSprint`, `deleteSprint`, `addTaskToSprint`, `removeTaskFromSprint`, `startSprint`, `completeSprint`, `calculateSprintReport` |
 | `worklogsService.js` | `getWorklogs`, `addWorklog` (transaction), `deleteWorklog` (transaction), `getMyRecentWorklogs`, `getMyHoursThisWeek` |
 | `commentsService.js` | `getComments`, `addComment`, `updateComment`, `deleteComment` |
@@ -108,8 +108,13 @@ they are merged into Firestore on login.
 1. `where('teamId','==',teamId)` + one `where(...)` per filter (`assignee: 'me'|'none'|uid`, `sprint: 'backlog'|id`).
 2. Search: `where('searchTokens','array-contains', firstWord.toLowerCase())`.
 3. `orderBy(sort, order)` + `limit(pageSize)` + `startAfter(cursor)` for pages > 1.
-4. Total: `getCountFromServer` with the same filters → "Page X of Y".
-5. Returns `{ items, total, fromCache, outOfRange? }`.
+4. Total: `getCountFromServer` with the same filters → numbered pagination.
+5. Page 1 + a query that looks like a task key (`WEB-12`): the exact task is loaded with
+   `where('key','==',…)` and shown first (if it passes the other filters).
+6. Returns `{ items, total, fromCache, outOfRange? }`.
+
+URL ↔ params (`useTaskQueryParams`, `useSearchParams`): `?q=&status=&priority=&type=&assignee=&sprint=&sort=&order=&page=&pageSize=`.
+`sort` ∈ `createdAt | dueDate | priorityRank | estimateHours`, `order` ∈ `asc | desc`, `pageSize` ∈ `12 | 24 | 48`.
 
 ### Write operations that must be atomic
 | Operation | How |
@@ -117,6 +122,7 @@ they are merged into Firestore on login.
 | Create task (number + key) | transaction: read team → `taskCounter + 1` → create task |
 | Kanban move | batch: task `status/updatedAt/closedAt` + history entry |
 | Edit task | batch: task fields + one history entry per changed field |
+| Inline edit (one field) | batch: that field (+ derived: `priorityRank`, `assignee`, `closedAt`) + one history entry |
 | Log time / delete worklog | transaction: worklog + `spentHours` ± hours |
 | Complete sprint | batch: sprint `status/report` + unfinished tasks `sprintId: null` |
 | Delete sprint | batch: its tasks → backlog + delete sprint |
